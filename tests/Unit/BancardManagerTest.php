@@ -232,3 +232,19 @@ it('single buy truncates description to 20 chars (v1.22 limit)', function () {
     expect(mb_strlen($sent['operation']['description']))->toBeLessThanOrEqual(20);
     expect($sent['operation']['description'])->toBe('Impuesto inmobiliari');
 });
+
+it('wraps connection errors without a response in a Bancard exception', function () {
+    $mock = new MockHandler([
+        new \GuzzleHttp\Exception\ConnectException(
+            'cURL error 28: Operation timed out',
+            new \GuzzleHttp\Psr7\Request('POST', 'vpos/api/0.3/single_buy/rollback')
+        ),
+    ]);
+
+    $client = new Client(['handler' => HandlerStack::create($mock)]);
+    $manager = new BancardManager($this->config);
+    injectBancardClient($manager, $client);
+
+    expect(fn () => $manager->rollback(12313))
+        ->toThrow(\Exception::class, 'Bancard API error: cURL error 28: Operation timed out');
+});

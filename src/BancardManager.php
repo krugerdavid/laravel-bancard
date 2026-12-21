@@ -4,6 +4,7 @@ namespace KrugerDavid\Bancard;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Support\Facades\Log;
 use KrugerDavid\Bancard\DTOs\Billing;
 
@@ -395,7 +396,7 @@ class BancardManager
     protected function formatException(GuzzleException $e): \Exception
     {
         $message = $e->getMessage();
-        $response = $e->getResponse();
+        $response = $e instanceof RequestException ? $e->getResponse() : null;
 
         if ($response !== null) {
             try {
